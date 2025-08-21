@@ -1,0 +1,122 @@
+/* Better spacing and visibility for geocoder search results */
+.leaflet-control-geocoder {
+  max-width: 300px;
+  font-size: 14px;
+  z-index: 1000; /* keep above map layers */
+}
+
+.leaflet-control-geocoder-form input {
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.leaflet-control-geocoder-alternatives {
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-top: 2px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.leaflet-control-geocoder-alternatives li {
+  padding: 6px 8px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.leaflet-control-geocoder-alternatives li:hover {
+  background: #f0f0f0;
+}
+.search-box {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: 300px;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.search-box form {
+  display: flex;
+  padding: 8px;
+  gap: 8px;
+}
+
+.search-box input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333;
+  background: white;
+}
+
+.search-box button {
+  padding: 8px 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.search-box button:hover {
+  background: #0056b3;
+}
+
+.search-results {
+  max-height: 200px; /* Reduced from 300px to show fewer results at once */
+  overflow-y: auto;
+  background: white;
+  border-top: 1px solid #eee;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #888 #f1f1f1;
+  /* Add these properties for better height control */
+  display: block;
+  box-sizing: border-box;
+}
+
+.search-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.search-results::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.search-results::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.search-results::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.search-results li {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  /* Add fixed height for consistent sizing */
+  height: 40px;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-results li:hover {
+  background: #f5f5f5;
+}
+

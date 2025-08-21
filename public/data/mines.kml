@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Mine Zones</name>
+    <Placemark>
+      <name>Mine A</name>
+      <description>Active mine site</description>
+      <Point>
+        <coordinates>-0.15,51.495,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Mine B</name>
+      <description>Abandoned mine</description>
+      <Point>
+        <coordinates>-0.18,51.49,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Danger Zone</name>
+      <description>Restricted area due to mines</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -0.20,51.50,0
+              -0.17,51.50,0
+              -0.17,51.48,0
+              -0.20,51.48,0
+              -0.20,51.50,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>
