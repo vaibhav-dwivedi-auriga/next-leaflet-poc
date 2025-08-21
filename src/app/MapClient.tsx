@@ -30,7 +30,8 @@ L.Icon.Default.mergeOptions({
 
 
 // Animated moving marker
-function AnimatedMarker({ path, icon }: { path: LatLngExpression[]; icon: Icon | null }) {
+function AnimatedMarker({ path }: { path: LatLngExpression[] }) {
+  const icon = createSpriteIcon('rocket', '#1e1f1e', 40);
   const [index, setIndex] = useState(0);
   const [trail, setTrail] = useState<LatLngExpression[]>([path[0]]);
   useEffect(() => {
@@ -46,8 +47,8 @@ function AnimatedMarker({ path, icon }: { path: LatLngExpression[]; icon: Icon |
   return (
     <>
       <Polyline positions={trail} color="red" />
-      <Marker position={path[index]} icon={icon || undefined}>
-        <Popup>Moving object</Popup>
+      <Marker position={path[index]} icon={icon}>
+        <Popup>Moving vehicle</Popup>
       </Marker>
     </>
   );
@@ -162,6 +163,8 @@ function ClusterMarkers({
 }) {
   const map = useMap();
   const clusterRef = useRef<any>(null);
+  const icon = createSpriteIcon('marker', '#ff4444');
+
   useEffect(() => {
     let mounted = true;
     import('leaflet.markercluster').then(() => {
@@ -175,7 +178,7 @@ function ClusterMarkers({
       }
       const group = (L as any).markerClusterGroup();
       markers.forEach((m, idx) => {
-        const mk = L.marker(m.position as any);
+        const mk = L.marker(m.position as any, { icon });
         mk.bindPopup(m.details);
         mk.on('contextmenu', () => onRemoveMarker(idx));
         group.addLayer(mk);
@@ -389,7 +392,19 @@ function MapPlugins() {
 }
 
 
-
+function createSpriteIcon(symbolId: string, color: string = '#3388ff', size: number = 32) {
+  return L.divIcon({
+    className: `custom-marker ${symbolId}-icon`,
+    html: `
+      <svg width="${size}" height="${size}" viewBox="0 0 32 32">
+        <use href="/sprites_new.svg#${symbolId}" style="fill: ${color}"/>
+      </svg>
+    `,
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2],
+    popupAnchor: [0, -size/2]
+  });
+}
 
 
 // Main component
@@ -410,16 +425,52 @@ export default function MapClient() {
     [51.51, -0.095],
     [51.515, -0.1],
   ];
-  const [markerIcon, setMarkerIcon] = useState<Icon | null>(null);
+  const [markerIcon, setMarkerIcon] = useState<L.Icon | L.DivIcon | null>(null);
+  const [activeLayer, setActiveLayer] = useState('OpenStreetMap');
+
+  const layerButtonsStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: '20px',
+    right: '20px',
+    zIndex: 1000,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+  };
+
+  const buttonStyle = {
+    padding: '8px 16px',
+    backgroundColor: 'white',
+    border: '1px solid #ccc',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+  };
+
+  // Layer URLs and attributions
+  const layers = {
+    OpenStreetMap: {
+      url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      attribution: "&copy; OSM"
+    },
+    OpenTopoMap: {
+      url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      attribution: "&copy; OpenTopoMap (CC-BY-SA)"
+    },
+    Satellite: {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      attribution: "&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye"
+    },
+    TopoMap: {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+      attribution: "Tiles © Esri — Source: Esri, DeLorme, NAVTEQ, USGS, Intermap"
+    }
+  };
+
   useEffect(() => {
-    setMarkerIcon(
-      new Icon({
-        iconUrl: '/images/download.png',
-        iconSize: [32, 32],
-        iconAnchor: [16, 32],
-        popupAnchor: [0, -32],
-      })
-    );
+    const icon = createSpriteIcon('marker', '#ff4444');
+    setMarkerIcon(icon);
   }, []);
   const handleAddMarker = (latlng: LatLngExpression, details: string) =>
     setClickMarkers((p) => [...p, { position: latlng, details }]);
@@ -427,46 +478,40 @@ export default function MapClient() {
     setClickMarkers((p) => p.filter((_, i) => i !== index));
 
   return (
-    <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100vh', width: '100%' }}>
-      <LayersControl position="topright">
-        <LayersControl.BaseLayer checked name="OpenStreetMap">
-          <TileLayer attribution="&copy; OSM" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="OpenTopoMap (Terrain)">
-          <TileLayer
-            attribution="&copy; OpenTopoMap (CC-BY-SA)"
-            url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-          />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="ESRI World Imagery (Satellite)">
-          <TileLayer
-            attribution="&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-          />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="ESRI World Topo Map">
-          <TileLayer
-            attribution="Tiles © Esri — Source: Esri, DeLorme, NAVTEQ, USGS, Intermap"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
-          />
-        </LayersControl.BaseLayer>
+    <>
+      <div style={layerButtonsStyle}>
+        {Object.keys(layers).map((layerName) => (
+          <button
+            key={layerName}
+            style={{
+              ...buttonStyle,
+              backgroundColor: activeLayer === layerName ? '#007bff' : 'white',
+              color: activeLayer === layerName ? 'white' : 'black',
+            }}
+            onClick={() => setActiveLayer(layerName)}
+          >
+            {layerName}
+          </button>
+        ))}
+      </div>
 
-        <LayersControl.Overlay checked name="KML: Mine Zones">
-          <KmlLayer url="/data/mines.kml" />
-        </LayersControl.Overlay>
+      <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '100vh', width: '100%' }}>
+        <TileLayer 
+          attribution={layers[activeLayer as keyof typeof layers].attribution}
+          url={layers[activeLayer as keyof typeof layers].url}
+        />
+        <KmlLayer url="/data/mines.kml" />
 
-      </LayersControl>
-      
-
-      <Polygon positions={polygonCoords} color="green">
-        <Popup>Polygon area</Popup>
-      </Polygon>
-      <DirectedPolyline positions={animatedPath} color="red" arrowSpacing={150} />
-      <AnimatedMarker path={animatedPath} icon={markerIcon} />
-      <ClusterMarkers markers={clickMarkers} onRemoveMarker={handleRemoveMarker} />
-      <ClickMarker onAdd={handleAddMarker} />
-      <SearchBox onAdd={handleAddMarker} />
-      <MapPlugins />
-    </MapContainer>
+        <Polygon positions={polygonCoords} color="green">
+          <Popup>Polygon area</Popup>
+        </Polygon>
+        <DirectedPolyline positions={animatedPath} color="red" arrowSpacing={150} />
+        <AnimatedMarker path={animatedPath} />
+        <ClusterMarkers markers={clickMarkers} onRemoveMarker={handleRemoveMarker} />
+        <ClickMarker onAdd={handleAddMarker} />
+        <SearchBox onAdd={handleAddMarker} />
+        <MapPlugins />
+      </MapContainer>
+    </>
   );
 }
